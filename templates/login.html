@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In - Smart Kitchen Shopping List{% endblock %}
+
+{% block content %}
+<div class="auth-page-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h2>Welcome Back</h2>
+            <p class="auth-subtitle">Sign in to manage your household kitchen inventory and shopping list</p>
+        </div>
+
+        <div id="auth-alert" class="alert alert-danger" style="display: none;"></div>
+
+        <form id="login-form" class="auth-form" novalidate>
+            <div class="form-group">
+                <label for="username_or_email">Username or Email</label>
+                <input type="text" id="username_or_email" name="username_or_email" class="form-control" placeholder="e.g. arnav or user@domain.com" required autocomplete="username">
+                <span class="field-error" id="error-username"></span>
+            </div>
+
+            <div class="form-group">
+                <div class="label-row">
+                    <label for="password">Password</label>
+                    <a href="/forgot-password" class="forgot-link">Forgot password?</a>
+                </div>
+                <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required autocomplete="current-password">
+                <span class="field-error" id="error-password"></span>
+            </div>
+
+            <button type="submit" id="btn-submit" class="btn btn-primary btn-block">
+                <span class="btn-text">Sign In</span>
+                <span class="btn-spinner" style="display: none;"></span>
+            </button>
+        </form>
+
+        <div class="demo-login-box">
+            <span class="demo-label">Minor Project Demo Credentials:</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-fill-demo">
+                Fill Demo Account (arnav)
+            </button>
+        </div>
+
+        <div class="auth-footer">
+            <p>Do not have an account? <a href="/register">Create one here</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('login-form');
+    const submitBtn = document.getElementById('btn-submit');
+    const btnText = submitBtn.querySelector('.btn-text');
+    const btnSpinner = submitBtn.querySelector('.btn-spinner');
+    const alertBox = document.getElementById('auth-alert');
+    const demoBtn = document.getElementById('btn-fill-demo');
+
+    // Quick fill demo user
+    demoBtn.addEventListener('click', () => {
+        document.getElementById('username_or_email').value = 'arnav';
+        document.getElementById('password').value = 'Password123!';
+    });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        alertBox.style.display = 'none';
+        alertBox.textContent = '';
+
+        const usernameOrEmail = document.getElementById('username_or_email').value.trim();
+        const password = document.getElementById('password').value;
+
+        // Client-side validation
+        if (!usernameOrEmail) {
+            document.getElementById('error-username').textContent = 'Please enter your username or email.';
+            return;
+        } else {
+            document.getElementById('error-username').textContent = '';
+        }
+
+        if (!password) {
+            document.getElementById('error-password').textContent = 'Please enter your password.';
+            return;
+        } else {
+            document.getElementById('error-password').textContent = '';
+        }
+
+        // Loading state
+        submitBtn.disabled = true;
+        btnText.textContent = 'Signing in...';
+        btnSpinner.style.display = 'inline-block';
+
+        try {
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username_or_email: usernameOrEmail,
+                    password: password
+                })
+            });
+
+            const data = await res.json();
+
+            if (!res.ok) {
+                alertBox.textContent = data.error || 'Authentication failed. Please verify credentials.';
+                alertBox.style.display = 'block';
+                return;
+            }
+
+            window.location.href = '/';
+        } catch (err) {
+            alertBox.textContent = 'Network or server error. Please try again.';
+            alertBox.style.display = 'block';
+        } finally {
+            submitBtn.disabled = false;
+            btnText.textContent = 'Sign In';
+            btnSpinner.style.display = 'none';
+        }
+    });
+});
+</script>
+{% endblock %}
+

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 460" width="100%" height="100%">
+  <defs>
+    <style>
+      .node-text { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: 600; text-anchor: middle; fill: #0f172a; }
+      .node-sub { font-family: 'Segoe UI', Arial, sans-serif; font-size: 9.5px; text-anchor: middle; fill: #475569; }
+      .flow-arrow { stroke: #2563eb; stroke-width: 1.8; fill: none; marker-end: url(#wf-arrow); }
+      .flow-label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 9.5px; font-weight: 600; fill: #1e293b; text-anchor: middle; }
+    </style>
+    <marker id="wf-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#2563eb" />
+    </marker>
+    <filter id="wf-shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect width="840" height="460" fill="#ffffff" rx="8"/>
+
+  <!-- Step 1: User Initiation -->
+  <rect x="30" y="50" width="180" height="65" rx="8" fill="#f8fafc" stroke="#3b82f6" stroke-width="1.5" filter="url(#wf-shadow)"/>
+  <text x="120" y="77" class="node-text">User Opens Interface</text>
+  <text x="120" y="95" class="node-sub">Telegram Bot / Web App</text>
+
+  <!-- Step 2: One-Tap Status Selection -->
+  <rect x="270" y="50" width="200" height="65" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" filter="url(#wf-shadow)"/>
+  <text x="370" y="77" class="node-text">One-Tap Action / Quick-Add</text>
+  <text x="370" y="95" class="node-sub">Tap [Low], [Out] or "add ginger"</text>
+
+  <!-- Step 3: Atomic Database Update -->
+  <rect x="540" y="50" width="260" height="65" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5" filter="url(#wf-shadow)"/>
+  <text x="670" y="77" class="node-text">Atomic State Update (SQLite)</text>
+  <text x="670" y="95" class="node-sub">Updates status, timestamp &amp; RLS scope</text>
+
+  <!-- Step 4: Derived Shopping List -->
+  <rect x="540" y="190" width="260" height="65" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" filter="url(#wf-shadow)"/>
+  <text x="670" y="217" class="node-text">Dynamic Shopping List Built</text>
+  <text x="670" y="235" class="node-sub">Filters items WHERE status IN ('Low','Out')</text>
+
+  <!-- Step 5: Scheduler & Dual Buzz -->
+  <rect x="270" y="190" width="200" height="75" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5" filter="url(#wf-shadow)"/>
+  <text x="370" y="217" class="node-text">Weekly / Custom Reminder</text>
+  <text x="370" y="234" class="node-sub">APScheduler Cron fires</text>
+  <text x="370" y="249" class="node-sub" font-weight="700" fill="#dc2626">Dual Buzz: Telegram + In-App</text>
+
+  <!-- Step 6: Store Trip & Shopping -->
+  <rect x="30" y="195" width="180" height="65" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" filter="url(#wf-shadow)"/>
+  <text x="120" y="222" class="node-text">Shopping Trip at Store</text>
+  <text x="120" y="240" class="node-sub">Family views live list on phones</text>
+
+  <!-- Step 7: Purchase & Bulk Reset -->
+  <rect x="180" y="340" width="380" height="70" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2" filter="url(#wf-shadow)"/>
+  <text x="370" y="367" class="node-text" fill="#065f46">Post-Shopping Reconciliation</text>
+  <text x="370" y="386" class="node-sub" fill="#047857">Tap individual "Bought" OR single "Bought Everything" (Bulk Reset)</text>
+  <text x="370" y="400" class="node-sub" fill="#047857">All items return to [Stocked]; one-offs safely purged</text>
+
+  <!-- Arrows -->
+  <line x1="210" y1="82" x2="265" y2="82" class="flow-arrow"/>
+  <line x1="470" y1="82" x2="535" y2="82" class="flow-arrow"/>
+  
+  <line x1="670" y1="115" x2="670" y2="185" class="flow-arrow"/>
+  <text x="705" y="150" class="flow-label">Derives List</text>
+
+  <line x1="540" y1="222" x2="475" y2="222" class="flow-arrow"/>
+  <text x="507" y="212" class="flow-label">Pushes</text>
+
+  <line x1="270" y1="227" x2="215" y2="227" class="flow-arrow"/>
+  <text x="242" y="217" class="flow-label">Notifies</text>
+
+  <line x1="120" y1="260" x2="240" y2="340" class="flow-arrow"/>
+  
+  <line x1="560" y1="375" x2="710" y2="375" class="flow-arrow"/>
+  <path d="M 710 375 L 710 260" class="flow-arrow"/>
+  <text x="765" y="325" class="flow-label">Resets Inventory</text>
+</svg>

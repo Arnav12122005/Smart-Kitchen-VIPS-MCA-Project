@@ -1,0 +1,449 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Smart Kitchen Shopping List{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+    <!-- Top Household Banner (Row-Level Security) -->
+    <section class="household-banner">
+        <div class="household-info">
+            <div class="household-title-row">
+                <h1 id="household-display-name">{{ user.household_name or 'Home Kitchen' }}</h1>
+                <span class="badge badge-rls">Row-Level Security Active</span>
+            </div>
+            <p class="household-meta">
+                Household ID: <code id="household-id-label">{{ user.household_id }}</code> &bull; 
+                Family Invite Code: <span class="invite-code-pill" id="invite-code-display">{{ user.invite_code or 'HOME101' }}</span>
+                <button class="btn btn-outline btn-xs" id="btn-copy-invite" title="Copy family invite code">Copy Code</button>
+            </p>
+        </div>
+        <div class="household-actions">
+            <button class="btn btn-secondary btn-sm" id="btn-open-onboarding">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                System Guide
+            </button>
+            <button class="btn btn-outline btn-sm" id="btn-reset-defaults" title="Reset regular items to initial defaults">
+                Reset Defaults
+            </button>
+        </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <div class="dashboard-tabs">
+        <button class="tab-button active" data-tab="tab-inventory">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Kitchen Inventory
+        </button>
+        <button class="tab-button" data-tab="tab-shopping">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            Shopping List <span class="tab-badge" id="badge-shopping-count">0</span>
+        </button>
+        <button class="tab-button" data-tab="tab-reminders">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Custom Reminders
+        </button>
+        <button class="tab-button" data-tab="tab-telegram">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Telegram Chat & Voice Simulator
+        </button>
+        <button class="tab-button" data-tab="tab-verification">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Synopsis Test Cases (Table IX)
+        </button>
+    </div>
+
+    <!-- TAB 1: KITCHEN INVENTORY -->
+    <div class="tab-pane active" id="tab-inventory">
+        <div class="pane-toolbar">
+            <div class="search-filter-box">
+                <input type="text" id="inventory-search" class="form-control form-control-sm" placeholder="Search kitchen items...">
+                <div class="filter-pills">
+                    <button class="filter-pill active" data-filter="all">All</button>
+                    <button class="filter-pill" data-filter="Stocked">Stocked</button>
+                    <button class="filter-pill" data-filter="Low">Low</button>
+                    <button class="filter-pill" data-filter="Out">Out</button>
+                </div>
+            </div>
+            <div class="toolbar-actions">
+                <button type="button" class="btn btn-outline btn-sm btn-jump-voice" id="btn-inventory-voice" title="Speak to add items via PC mic">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                    Voice Add
+                </button>
+                <button class="btn btn-primary btn-sm" id="btn-show-add-item-modal">
+                    + Add Custom Item
+                </button>
+            </div>
+        </div>
+
+        <!-- Inventory Grid -->
+        <div class="inventory-container" id="inventory-container">
+            <!-- Loading Skeletons by default -->
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+        </div>
+    </div>
+
+    <!-- TAB 2: ACTIVE SHOPPING LIST -->
+    <div class="tab-pane" id="tab-shopping">
+        <div class="pane-toolbar">
+            <div>
+                <h2>Active Shopping List</h2>
+                <p class="pane-subtitle">Derived view of all items marked Low or Out + quick-add one-offs</p>
+            </div>
+            <div class="toolbar-actions">
+                <button type="button" class="btn btn-outline btn-sm btn-jump-voice" id="btn-shopping-voice" title="Speak to add items via PC mic">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                    Voice Add
+                </button>
+                <button class="btn btn-secondary btn-sm" id="btn-show-quickadd-modal">
+                    + Quick Add One-Off
+                </button>
+                <button class="btn btn-primary btn-sm" id="btn-bulk-bought">
+                    Bought Everything (Bulk Reset)
+                </button>
+            </div>
+        </div>
+
+        <div class="shopping-table-card">
+            <table class="app-table" id="shopping-table">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Status</th>
+                        <th>Type</th>
+                        <th>Last Updated</th>
+                        <th class="text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="shopping-table-body">
+                    <!-- Populated dynamically -->
+                </tbody>
+            </table>
+            <!-- Empty state container -->
+            <div id="shopping-empty-state" class="empty-state-box" style="display: none;">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                </svg>
+                <h3>All Items Stocked</h3>
+                <p>No groceries currently need restocking. Kitchen is fully stocked.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: CUSTOM USER-INPUT REMINDERS -->
+    <div class="tab-pane" id="tab-reminders">
+        <div class="reminders-layout">
+            <!-- Left: Add Reminder Form -->
+            <div class="reminder-form-card">
+                <h3>Schedule Custom Reminder</h3>
+                <p class="card-subtitle">Set customized reminders based on your household's grocery shopping schedule.</p>
+
+                <form id="custom-reminder-form" class="reminder-form" novalidate>
+                    <div class="form-group">
+                        <label for="reminder-title">Reminder Title</label>
+                        <input type="text" id="reminder-title" class="form-control" placeholder="e.g. Weekend Farmers Market" required>
+                        <span class="field-error" id="error-rem-title"></span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col">
+                            <label for="reminder-day">Day of Week</label>
+                            <select id="reminder-day" class="form-control">
+                                <option value="Saturday">Saturday</option>
+                                <option value="Sunday" selected>Sunday</option>
+                                <option value="Monday">Monday</option>
+                                <option value="Tuesday">Tuesday</option>
+                                <option value="Wednesday">Wednesday</option>
+                                <option value="Thursday">Thursday</option>
+                                <option value="Friday">Friday</option>
+                                <option value="Daily">Daily</option>
+                            </select>
+                        </div>
+                        <div class="form-group col">
+                            <label for="reminder-time">Time (24-Hour)</label>
+                            <input type="time" id="reminder-time" class="form-control" value="09:00" required>
+                            <span class="field-error" id="error-rem-time"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reminder-notes">Notes (Optional)</label>
+                        <input type="text" id="reminder-notes" class="form-control" placeholder="e.g. Check dairy discount or buy organic">
+                    </div>
+
+                    <button type="submit" id="btn-save-reminder" class="btn btn-primary btn-block">
+                        <span class="btn-text">Save Reminder</span>
+                        <span class="btn-spinner" style="display: none;"></span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right: Reminders List -->
+            <div class="reminder-list-card">
+                <div class="card-head-row">
+                    <h3>Configured Reminders</h3>
+                    <button class="btn btn-secondary btn-sm" id="btn-buzz-reminder-now" title="Trigger immediate reminder notification to both Web and Telegram">
+                        Buzz Reminder Now
+                    </button>
+                </div>
+                <div id="reminders-list-container" class="reminders-list">
+                    <!-- Populated dynamically -->
+                </div>
+                <div id="reminders-empty-state" class="empty-state-box" style="display: none;">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    <h4>No Custom Reminders</h4>
+                    <p>Configure your first reminder using the form on the left.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 4: TELEGRAM BOT & SIMULATOR -->
+    <div class="tab-pane" id="tab-telegram">
+        <div class="telegram-layout">
+            <!-- Left: Real Telegram Bot Status -->
+            <div class="tg-status-card">
+                <h3>Production Telegram Bot</h3>
+                <p class="card-subtitle">Connect and share your kitchen shopping list directly inside Telegram.</p>
+
+                <div class="tg-meta-grid">
+                    <div class="tg-meta-item">
+                        <span class="meta-label">Bot Username</span>
+                        <span class="meta-value"><strong>@CoolKitchenBot</strong></span>
+                    </div>
+                    <div class="tg-meta-item">
+                        <span class="meta-label">Bot Name</span>
+                        <span class="meta-value">Kitchen_Bot</span>
+                    </div>
+                    <div class="tg-meta-item">
+                        <span class="meta-label">Connection</span>
+                        <span class="meta-value text-success">Online &amp; Polling</span>
+                    </div>
+                    <div class="tg-meta-item">
+                        <span class="meta-label">Telegram Link</span>
+                        <span class="meta-value"><a href="https://t.me/CoolKitchenBot" target="_blank" rel="noopener">t.me/CoolKitchenBot</a></span>
+                    </div>
+                </div>
+
+                <div class="tg-instructions-box">
+                    <h4>How to use on your phone:</h4>
+                    <ol>
+                        <li>Open Telegram and search for <strong>@CoolKitchenBot</strong>.</li>
+                        <li>Send <code>/start</code> to display interactive buttons.</li>
+                        <li>Add to any family group chat—all members will share this exact kitchen list!</li>
+                        <li>Type <code>add ginger</code> to quick-add one-off groceries.</li>
+                    </ol>
+
+                    <div class="pc-voice-feature-box">
+                        <div class="pc-voice-feature-title">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                            <span>PC Audio Voice Input (Web Exclusive)</span>
+                        </div>
+                        <p>Click the circular mic icon in the chat bar on PC to speak short commands using your microphone: <em>"Add milk"</em>, <em>"2 apples"</em>, or <em>"Bought butter"</em>.</p>
+                    </div>
+                </div>
+
+                <a href="https://t.me/CoolKitchenBot" target="_blank" rel="noopener" class="btn btn-primary btn-block">
+                    Open in Telegram App
+                </a>
+            </div>
+
+            <!-- Right: Embedded Interactive Simulator -->
+            <div class="simulator-card">
+                <div class="simulator-header">
+                    <div>
+                        <span class="sim-title">Telegram Client Simulation</span>
+                        <span class="sim-badge">Linked to Household ID: {{ user.household_id }}</span>
+                    </div>
+                    <button type="button" id="btn-activate-voice" class="btn btn-primary btn-sm btn-activate-voice-main" title="Activate PC Microphone Voice Input">
+                        <svg class="mic-btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                            <line x1="12" y1="19" x2="12" y2="23"/>
+                            <line x1="8" y1="23" x2="16" y2="23"/>
+                        </svg>
+                        <span class="voice-btn-label">Activate Voice Input</span>
+                    </button>
+                </div>
+                <div class="sim-chat-box" id="sim-chat-box">
+                    <!-- Chat bubbles rendered here -->
+                </div>
+                <div class="sim-pills">
+                    <button type="button" class="btn btn-primary btn-xs btn-activate-voice-pill" id="btn-activate-voice-pill" title="Click to activate voice input">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                        <span class="voice-pill-label">Activate Voice Input</span>
+                    </button>
+                    <button class="btn btn-outline btn-xs" onclick="sendSimMessage('/start')">/start</button>
+                    <button class="btn btn-outline btn-xs" onclick="sendSimMessage('/list')">/list</button>
+                    <button class="btn btn-outline btn-xs" onclick="sendSimMessage('add ginger')">add ginger</button>
+                    <button class="btn btn-outline btn-xs" onclick="sendSimMessage('/bought_all')">/bought_all</button>
+                    <button class="btn btn-outline btn-xs" onclick="sendSimMessage('voice help')">Voice Guide</button>
+                </div>
+                <!-- Live Voice Status Banner -->
+                <div id="sim-voice-status" class="sim-voice-status" style="display: none;">
+                    <div class="voice-wave-anim">
+                        <span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                    <span id="sim-voice-status-text">Listening to PC microphone... Speak short command (e.g. 'Add milk' or 'Apples')</span>
+                    <button type="button" class="btn-cancel-voice" id="btn-cancel-voice" title="Cancel listening" aria-label="Cancel listening">&times;</button>
+                </div>
+                <form id="sim-input-form" class="sim-input-bar">
+                    <input type="text" id="sim-input-text" placeholder="Type command or click mic..." autocomplete="off">
+                    <button type="button" id="btn-sim-mic" class="btn-circle-mic" title="Audio voice input via PC microphone (e.g. 'Add milk', 'Apples')" aria-label="Microphone voice input">
+                        <svg class="mic-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                            <line x1="12" y1="19" x2="12" y2="23"/>
+                            <line x1="8" y1="23" x2="16" y2="23"/>
+                        </svg>
+                        <span class="mic-pulse-ring"></span>
+                    </button>
+                    <button type="submit" class="btn btn-primary btn-sm">Send</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 5: SYNOPSIS TEST CASES RUNNER -->
+    <div class="tab-pane" id="tab-verification">
+        <div class="verification-card">
+            <div class="pane-toolbar">
+                <div>
+                    <h2>Table IX Sample Test Cases Verification</h2>
+                    <p class="pane-subtitle">Direct automated execution of all 10 sample test cases from Arnav's minor project report.</p>
+                </div>
+                <button id="btn-run-tests" class="btn btn-primary">
+                    <span class="btn-text">Execute All 10 Test Cases</span>
+                    <span class="btn-spinner" style="display: none;"></span>
+                </button>
+            </div>
+
+            <div id="test-summary-metrics" class="test-metrics-row" style="display: none;">
+                <div class="metric-box">
+                    <span class="metric-val" id="metric-total">10</span>
+                    <span class="metric-lbl">Total Tests</span>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-val text-success" id="metric-passed">0</span>
+                    <span class="metric-lbl">Passed</span>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-val text-danger" id="metric-failed">0</span>
+                    <span class="metric-lbl">Failed</span>
+                </div>
+                <div class="metric-badge-box">
+                    <span class="status-badge" id="test-overall-badge">Ready</span>
+                </div>
+            </div>
+
+            <div class="test-cases-container" id="test-cases-container">
+                <!-- 10 test cards rendered here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Add Custom Item (FR12) -->
+<div class="app-modal" id="modal-add-item">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Permanent Kitchen Item</h3>
+                <button class="modal-close" id="btn-close-item-modal">&times;</button>
+            </div>
+            <form id="form-add-item">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="custom-item-name">Item Name</label>
+                        <input type="text" id="custom-item-name" class="form-control" placeholder="e.g. Olive Oil, Almonds, Brown Bread" required>
+                        <span class="field-error" id="error-item-name"></span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" id="btn-cancel-item-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="btn-save-item">Save Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Quick Add One-Off Item (FR8) -->
+<div class="app-modal" id="modal-quick-add">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Quick Add One-Off Item</h3>
+                <button class="modal-close" id="btn-close-quick-modal">&times;</button>
+            </div>
+            <form id="form-quick-add">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="quick-item-name">Item to Add</label>
+                        <input type="text" id="quick-item-name" class="form-control" placeholder="e.g. Ginger, Mint, Vanilla Extract" required>
+                        <span class="field-hint">One-off items appear on your shopping list and are automatically removed after purchase.</span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" id="btn-cancel-quick-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add to Shopping List</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Interactive Onboarding Flow -->
+<div class="app-modal" id="modal-onboarding" {% if not user.onboarding_completed %}style="display: flex;"{% endif %}>
+    <div class="modal-dialog modal-onboarding-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Welcome to Smart Kitchen System</h3>
+                <button class="modal-close" id="btn-close-onboarding">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="onboarding-step active" data-step="1">
+                    <div class="step-num">Step 1 of 4</div>
+                    <h4>Row-Level Household Security</h4>
+                    <p>Your kitchen data is privately secured in your dedicated household space. Share your unique invite code (<code>{{ user.invite_code or 'HOME101' }}</code>) with family members so everyone accesses the identical real-time list.</p>
+                </div>
+                <div class="onboarding-step" data-step="2">
+                    <div class="step-num">Step 2 of 4</div>
+                    <h4>One-Tap Status Toggling</h4>
+                    <p>Every essential item has three states: <strong>Stocked</strong>, <strong>Low</strong>, or <strong>Out</strong>. Marking an item Low or Out automatically appends it to your active shopping list with zero manual typing.</p>
+                </div>
+                <div class="onboarding-step" data-step="3">
+                    <div class="step-num">Step 3 of 4</div>
+                    <h4>Telegram Bot Integration</h4>
+                    <p>Use the live Telegram bot <strong>@CoolKitchenBot</strong> on your mobile phone. You can update statuses using inline buttons or quickly type <code>add ginger</code> while cooking.</p>
+                </div>
+                <div class="onboarding-step" data-step="4">
+                    <div class="step-num">Step 4 of 4</div>
+                    <h4>Custom User Reminders</h4>
+                    <p>Set custom notification schedules for your weekly grocery trips. The system will alert your chat before your usual market days.</p>
+                </div>
+            </div>
+            <div class="modal-footer onboarding-footer">
+                <button type="button" class="btn btn-outline" id="btn-onboarding-prev" style="display: none;">Previous</button>
+                <div class="step-dots">
+                    <span class="dot active"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                </div>
+                <button type="button" class="btn btn-primary" id="btn-onboarding-next">Next</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/app.js?v=2.1"></script>
+{% endblock %}

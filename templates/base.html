@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Kitchen Shopping List{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/style.css?v=2.1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Navigation Header -->
+    <header class="app-navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-brand">
+                <svg class="brand-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    <polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+                <div class="brand-text">
+                    <span class="brand-title">Smart Kitchen</span>
+                    <span class="brand-subtitle">Home Automation System</span>
+                </div>
+            </a>
+
+            <!-- Mobile Hamburger Toggle -->
+            <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Toggle navigation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <nav class="nav-links" id="nav-links">
+                {% if user %}
+                    <!-- In-App Notification Bell -->
+                    <div class="notif-wrapper">
+                        <button class="btn-notif" id="btn-notif-toggle" aria-label="View notifications" title="Buzzed Reminders & Notifications">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                            </svg>
+                            <span class="notif-badge" id="notif-badge" style="display: none;">0</span>
+                        </button>
+                        <!-- Dropdown Drawer -->
+                        <div class="notif-dropdown" id="notif-dropdown" style="display: none;">
+                            <div class="notif-head">
+                                <span>Buzzed Notifications</span>
+                                <button class="btn-link-sm" id="btn-read-all-notifs">Mark all read</button>
+                            </div>
+                            <div class="notif-list" id="notif-list">
+                                <div class="notif-empty">No new reminder notifications.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <span class="nav-item user-info">
+                        <span class="user-name">{{ user.username }}</span>
+                        <span class="household-badge">{{ user.household_name or 'Household' }}</span>
+                    </span>
+                    <a href="/privacy" class="nav-link">Privacy</a>
+                    <a href="/terms" class="nav-link">Terms</a>
+                    <button id="btn-logout" class="btn btn-outline btn-sm">Log Out</button>
+                {% else %}
+                    <a href="/login" class="nav-link">Sign In</a>
+                    <a href="/register" class="nav-link">Create Account</a>
+                    <a href="/privacy" class="nav-link">Privacy</a>
+                    <a href="/terms" class="nav-link">Terms</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="content-wrapper">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <div class="footer-container">
+            <p>Smart Kitchen Shopping List &bull; MCA Minor Project &bull; Vivekananda Institute of Professional Studies (VIPS-TC / GGSIPU)</p>
+            <div class="footer-links">
+                <a href="/privacy">Privacy Policy</a>
+                <span class="sep">&bull;</span>
+                <a href="/terms">Terms of Service</a>
+                <span class="sep">&bull;</span>
+                <a href="https://t.me/CoolKitchenBot" target="_blank" rel="noopener">Telegram Bot (@CoolKitchenBot)</a>
+            </div>
+        </div>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+    <script>
+        // Mobile Navigation Toggle
+        const navToggle = document.getElementById('mobile-nav-toggle');
+        const navLinks = document.getElementById('nav-links');
+        if (navToggle && navLinks) {
+            navToggle.addEventListener('click', () => {
+                navLinks.classList.toggle('nav-open');
+                navToggle.classList.toggle('active');
+            });
+        }
+
+        // Global Toast Notification Helper
+        window.showToast = function(message, type = 'info', duration = 4000) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = `
+                <div class="toast-content">${message}</div>
+                <button class="toast-close" onclick="this.parentElement.remove()">&times;</button>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('fade-out');
+                setTimeout(() => toast.remove(), 300);
+            }, duration);
+        };
+
+        // Logout Button Handler
+        const logoutBtn = document.getElementById('btn-logout');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', async () => {
+                try {
+                    await fetch('/api/auth/logout', { method: 'POST' });
+                    window.location.href = '/login';
+                } catch (e) {
+                    window.location.href = '/login';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
+

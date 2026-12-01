@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy Policy - Smart Kitchen Shopping List{% endblock %}
+
+{% block content %}
+<div class="legal-page-container">
+    <div class="legal-card">
+        <h1>Privacy Policy</h1>
+        <p class="legal-effective">Effective Date: November 2026 &bull; Version 2.0</p>
+
+        <section class="legal-section">
+            <h2>1. Overview and Purpose</h2>
+            <p>The Smart Kitchen Shopping List system is an academic minor project developed for the Master of Computer Applications program at Vivekananda Institute of Professional Studies - TC (Guru Gobind Singh Indraprastha University). This Privacy Policy explains our practices regarding user information, local data storage, and external messaging interfaces.</p>
+        </section>
+
+        <section class="legal-section">
+            <h2>2. Information We Collect</h2>
+            <p>Our architecture strictly limits data collection to the functional requirements necessary to maintain your kitchen inventory:</p>
+            <ul>
+                <li><strong>Account Credentials:</strong> Username, email address, and cryptographically salted password hashes (PBKDF2-SHA256). We never store plaintext passwords.</li>
+                <li><strong>Household & Kitchen Data:</strong> Item names (e.g. Milk, Rice, Spices), status states (Stocked, Low, Out), and last-updated timestamps.</li>
+                <li><strong>Reminder Preferences:</strong> User-configured reminder schedules, preferred notification days, and reminder times.</li>
+                <li><strong>Telegram Integration:</strong> Telegram chat IDs when using the bot in private or group messaging chats.</li>
+            </ul>
+        </section>
+
+        <section class="legal-section">
+            <h2>3. Row-Level Security & Data Isolation</h2>
+            <p>We enforce strict Row-Level Security (RLS) across all database transactions. Each household possesses a cryptographically isolated tenant identifier. Users may only read, update, or remove kitchen inventory belonging to their designated household. Your shopping lists are never exposed or aggregated across independent households.</p>
+        </section>
+
+        <section class="legal-section">
+            <h2>4. Third-Party Services and APIs</h2>
+            <p>The system interacts with the Telegram Bot API solely to transmit interactive button layouts and scheduled shopping notifications to your authorized chat. No user data is sold, monetized, or shared with third-party advertising networks.</p>
+        </section>
+
+        <section class="legal-section">
+            <h2>5. Data Retention and Deletion</h2>
+            <p>All data is maintained in a local, self-contained SQLite database file. Users retain complete autonomy to reset their household inventory to defaults or purge their records at any time directly through the application interface.</p>
+        </section>
+
+        <section class="legal-section">
+            <h2>6. Contact and Inquiries</h2>
+            <p>For questions or academic inquiries regarding this project, please consult the project author: <strong>Arnav (MCA 1, VSIT, VIPS-TC, GGSIPU)</strong>.</p>
+        </section>
+
+        <div class="legal-footer-nav">
+            <a href="/" class="btn btn-secondary">Return to Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

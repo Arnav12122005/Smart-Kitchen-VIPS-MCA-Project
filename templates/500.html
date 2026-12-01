@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}500 - Internal Server Error{% endblock %}
+
+{% block content %}
+<div class="error-page-container">
+    <div class="error-card">
+        <div class="error-code text-danger">500</div>
+        <h2>Internal Server Error</h2>
+        <p class="error-message">An unexpected condition occurred while processing your request. The issue has been recorded in our local error tracking log.</p>
+        {% if error_id %}
+            <p class="error-tracking-ref">Reference ID: <code>{{ error_id }}</code></p>
+        {% endif %}
+        <div class="error-actions">
+            <a href="/" class="btn btn-primary">Return to Kitchen Dashboard</a>
+            <button onclick="window.location.reload()" class="btn btn-outline">Retry Request</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

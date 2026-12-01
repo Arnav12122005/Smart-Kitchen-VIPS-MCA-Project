@@ -1,0 +1,7 @@
+# Core dependencies for Smart Kitchen Shopping List (100% Free & Open Source)
+python-telegram-bot[job-queue]>=22.0
+Flask>=3.0.0
+python-dotenv>=1.0.0
+pytest>=8.0.0
+pytz>=2024.1
+
